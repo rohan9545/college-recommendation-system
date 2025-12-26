@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Recommender - Find Your Perfect Engineering College</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>College Recommender</h1>
+            </div>
+            <p class="tagline">Find Your Perfect Engineering College</p>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h2>Get Personalized College Recommendations</h2>
+            <p>Enter your details below and let our AI-powered system recommend the best engineering colleges for you</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <i class="fas fa-university"></i>
+                    <span class="stat-number">30+</span>
+                    <span class="stat-label">Colleges</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-book"></i>
+                    <span class="stat-number">29+</span>
+                    <span class="stat-label">Courses</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="stat-number">95%</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Message -->
+        {% if error %}
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Main Form -->
+        <section class="form-section">
+            <div class="form-container">
+                <h3><i class="fas fa-user-graduate"></i> Student Information</h3>
+                <p class="form-description">Please fill in all the details to get personalized recommendations</p>
+
+                <form method="POST" action="/predict" id="predictionForm">
+                    <!-- Rank Input -->
+                    <div class="form-group">
+                        <label for="rank">
+                            <i class="fas fa-trophy"></i> Entrance Exam Rank
+                            <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="rank" 
+                            name="rank" 
+                            class="form-control"
+                            placeholder="Enter your rank (e.g., 1000)"
+                            min="1"
+                            max="100000"
+                            value="{{ form_data.rank if form_data else '' }}"
+                            required>
+                        <small class="form-hint">Your CET/MHT-CET entrance exam rank</small>
+                    </div>
+
+                    <!-- Percentage Input -->
+                    <div class="form-group">
+                        <label for="percentage">
+                            <i class="fas fa-percentage"></i> Diploma Percentage
+                            <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="number" 
+                            id="percentage" 
+                            name="percentage" 
+                            class="form-control"
+                            placeholder="Enter percentage (e.g., 85.5)"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            value="{{ form_data.percentage if form_data else '' }}"
+                            required>
+                        <small class="form-hint">Your diploma percentage (0-100)</small>
+                    </div>
+
+                    <!-- Category Dropdown -->
+                    <div class="form-group">
+                        <label for="category">
+                            <i class="fas fa-layer-group"></i> Category
+                            <span class="required">*</span>
+                        </label>
+                        <select id="category" name="category" class="form-control" required>
+                            <option value="">-- Select Category --</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {% if form_data and form_data.category == cat %}selected{% endif %}>
+                                {{ cat }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-hint">Your reservation category (GOPEN, OBC, SC, ST, etc.)</small>
+                    </div>
+
+                    <!-- Gender Radio Buttons -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-venus-mars"></i> Gender
+                            <span class="required">*</span>
+                        </label>
+                        <div class="radio-group">
+                            {% for g in genders %}
+                            <label class="radio-label">
+                                <input 
+                                    type="radio" 
+                                    name="gender" 
+                                    value="{{ g }}"
+                                    {% if form_data and form_data.gender == g %}checked{% endif %}
+                                    {% if not form_data and g == 'General' %}checked{% endif %}
+                                    required>
+                                <span>{{ g }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Course Dropdown -->
+                    <div class="form-group">
+                        <label for="course_name">
+                            <i class="fas fa-code"></i> Preferred Engineering Course
+                            <span class="required">*</span>
+                        </label>
+                        <select id="course_name" name="course_name" class="form-control searchable" required>
+                            <option value="">-- Select Course --</option>
+                            {% for course in courses %}
+                            <option value="{{ course }}" {% if form_data and form_data.course_name == course %}selected{% endif %}>
+                                {{ course }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-hint">Select your desired engineering branch</small>
+                    </div>
+
+                    <!-- College Type Dropdown -->
+                    <div class="form-group">
+                        <label for="college_type">
+                            <i class="fas fa-building"></i> Preferred College Type
+                            <span class="required">*</span>
+                        </label>
+                        <select id="college_type" name="college_type" class="form-control" required>
+                            <option value="">-- Select College Type --</option>
+                            {% for type in college_types %}
+                            <option value="{{ type }}" {% if form_data and form_data.college_type == type %}selected{% endif %}>
+                                {{ type }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-hint">Government or Private college preference</small>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                            Get Recommendations
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="how-it-works">
+            <h3><i class="fas fa-lightbulb"></i> How It Works</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Enter Your Details</h4>
+                        <p>Fill in your rank, percentage, and preferences</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>AI Analysis</h4>
+                        <p>Our ML model analyzes 1000+ data points</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Get Recommendations</h4>
+                        <p>Receive top 5 personalized college matches</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 College Recommender System. All rights reserved.</p>
+            <p>Powered by Machine Learning & AI</p>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Analyzing your profile...</p>
+    </div>
+
+    <script>
+        // Show loading overlay on form submit
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        });
+
+        // Auto-hide alerts after 5 seconds
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

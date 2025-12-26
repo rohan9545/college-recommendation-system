@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your College Recommendations - College Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>College Recommender</h1>
+            </div>
+            <p class="tagline">Your Personalized Recommendations</p>
+        </header>
+
+        <!-- Success Message -->
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span>Analysis complete! Here are your top college recommendations.</span>
+        </div>
+
+        <!-- Input Summary -->
+        <section class="input-summary">
+            <h3><i class="fas fa-user"></i> Your Profile</h3>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">Rank:</span>
+                    <span class="summary-value">{{ input_data.rank }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Percentage:</span>
+                    <span class="summary-value">{{ input_data.percentage }}%</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Category:</span>
+                    <span class="summary-value">{{ input_data.category }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Gender:</span>
+                    <span class="summary-value">{{ input_data.gender }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Course:</span>
+                    <span class="summary-value">{{ input_data.course_name }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">College Type:</span>
+                    <span class="summary-value">{{ input_data.college_type }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommendations -->
+        <section class="recommendations-section">
+            <h3><i class="fas fa-star"></i> Top 5 Recommended Colleges</h3>
+            <p class="recommendations-subtitle">Based on your profile, here are the colleges best suited for you</p>
+
+            <div class="recommendations-list">
+                {% for college in recommendations %}
+                <div class="college-card rank-{{ college.rank }}">
+                    <div class="card-header">
+                        <div class="rank-badge">
+                            <span class="rank-number">#{{ college.rank }}</span>
+                            {% if college.rank == 1 %}
+                            <i class="fas fa-crown"></i>
+                            {% endif %}
+                        </div>
+                        <div class="confidence-badge" data-confidence="{{ college.confidence }}">
+                            <span class="confidence-value">{{ college.confidence }}%</span>
+                            <span class="confidence-label">Match</span>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h4 class="college-name">
+                            <i class="fas fa-university"></i>
+                            {{ college.college_name }}
+                        </h4>
+
+                        <!-- Confidence Bar -->
+                        <div class="confidence-bar-container">
+                            <div class="confidence-bar" style="width: {{ college.confidence }}%">
+                                <span class="confidence-text">{{ college.confidence }}% Match</span>
+                            </div>
+                        </div>
+
+                        <!-- Match Indicator -->
+                        <div class="match-indicator">
+                            {% if college.confidence >= 90 %}
+                            <span class="match-label excellent">
+                                <i class="fas fa-fire"></i> Excellent Match
+                            </span>
+                            {% elif college.confidence >= 75 %}
+                            <span class="match-label good">
+                                <i class="fas fa-thumbs-up"></i> Good Match
+                            </span>
+                            {% elif college.confidence >= 60 %}
+                            <span class="match-label fair">
+                                <i class="fas fa-check"></i> Fair Match
+                            </span>
+                            {% else %}
+                            <span class="match-label low">
+                                <i class="fas fa-info-circle"></i> Consider as Backup
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="action-section">
+            <div class="action-buttons">
+                <a href="/" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i>
+                    Try Again
+                </a>
+                <button onclick="window.print()" class="btn btn-outline">
+                    <i class="fas fa-print"></i>
+                    Print Results
+                </button>
+                <button onclick="shareResults()" class="btn btn-outline">
+                    <i class="fas fa-share-alt"></i>
+                    Share
+                </button>
+            </div>
+        </section>
+
+        <!-- Additional Information -->
+        <section class="info-section">
+            <div class="info-card">
+                <i class="fas fa-info-circle"></i>
+                <h4>What's Next?</h4>
+                <ul>
+                    <li>Visit the official college websites for detailed information</li>
+                    <li>Check admission criteria and cutoff ranks</li>
+                    <li>Prepare required documents for counseling</li>
+                    <li>Attend college open days if available</li>
+                    <li>Consider location, placement records, and infrastructure</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <i class="fas fa-lightbulb"></i>
+                <h4>Tips for Selection</h4>
+                <ul>
+                    <li>Don't rely solely on AI recommendations</li>
+                    <li>Research faculty and course curriculum</li>
+                    <li>Check placement statistics and alumni network</li>
+                    <li>Visit campuses if possible before final decision</li>
+                    <li>Consider financial aspects and scholarships</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 College Recommender System. All rights reserved.</p>
+            <p>Powered by Machine Learning & AI</p>
+        </footer>
+    </div>
+
+    <script>
+        // Share functionality
+        function shareResults() {
+            const text = `I got my college recommendations! My top match is: ${document.querySelector('.college-name').textContent}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'College Recommendations',
+                    text: text,
+                    url: window.location.href
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                // Fallback - copy to clipboard
+                navigator.clipboard.writeText(text + '\n' + window.location.href);
+                alert('Results copied to clipboard!');
+            }
+        }
+
+        // Animate confidence bars on load
+        window.addEventListener('load', function() {
+            const bars = document.querySelectorAll('.confidence-bar');
+            bars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.width = bar.style.width;
+                    bar.classList.add('animated');
+                }, index * 200);
+            });
+        });
+
+        // Add print styles
+        window.addEventListener('beforeprint', function() {
+            document.body.classList.add('printing');
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.classList.remove('printing');
+        });
+    </script>
+</body>
+</html>
